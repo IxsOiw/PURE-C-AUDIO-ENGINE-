@@ -1,8 +1,16 @@
 
 #include <stdio.h>
 
+#include "wav.h"
+
 int main() 
 {
-    printf("Hello word\n");
+
+    wavHeader header;
+    FILE *config = fopen("wavHeader.txt", "r");
+    writeHeader(config, &header);
+
+
+
     return 0;
 }
