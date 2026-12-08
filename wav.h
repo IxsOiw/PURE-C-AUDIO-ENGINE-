@@ -24,6 +24,6 @@ typedef struct {
 } wavHeader;
 #pragma pack(pop)
 
-void writeHeader(FILE *file, wavHeader *header);
+void writeHeader(wavHeader *header, FILE *file, uint32_t sampleRate, uint16_t numChannels, uint16_t bitsPerSample, uint32_t numSamples);
 
 #endif
