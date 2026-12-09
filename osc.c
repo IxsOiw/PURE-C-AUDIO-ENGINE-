@@ -5,6 +5,8 @@
 
 #include "osc.h"
 
+#include "wav.h"
+
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
                     int16_t numChannels, int16_t bitsPerSample,
                     int32_t numSamples, int16_t tonSize) {
@@ -22,17 +24,8 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
   osc->sizeofton = tonSize;
   osc->amplituda = (1 << (bitsPerSample - 1)) - 1;
 
-  sampleMemoryAllocation(osc);
-  if (!osc->samples) {
-    free(osc);
-    return NULL;
-  }
-  osc->wav = fopen("sound.wav", "wb");
-  if (!osc->wav) {
-    free(osc->samples);
-    free(osc);
-    return NULL;
-  }
+  osc->Sine = fopen("Sine.wav", "wb");
+  osc->Traingle = fopen("Traingle.wav", "wb");
 
   return osc;
 }
@@ -48,21 +41,48 @@ void freeOsc(Oscillator *osc) {
   if (!osc) {
     return;
   }
-  if (osc->wav) {
-    fclose(osc->wav);
+  if (osc->Sine) {
+    fclose(osc->Sine);
+  }
+  if (osc->Traingle) {
+    fclose(osc->Traingle);
   }
   free(osc->samples);
   free(osc);
 }
 
 void Sine(Oscillator *osc) {
+  wavHeader header;
+  sampleMemoryAllocation(osc);
+  writeHeader(&header, osc->Sine, osc->sampleRate, osc->numChannels,
+              osc->bitsPerSample, osc->numSamples);
+
   for (int i = 0; i < osc->numSamples; i++) {
     double t = (double)i / osc->sampleRate;
     double wave = 2 * M_PI * osc->frequency;
     osc->samples[i] = (int16_t)(osc->amplituda * sin(wave * t));
   }
-  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->wav);
+  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Sine);
+  free(osc->samples);
 }
-// void Traingle(Oscillator *osc) {}
+
+void Traingle(Oscillator *osc) {
+  wavHeader header;
+  sampleMemoryAllocation(osc);
+  writeHeader(&header, osc->Traingle, osc->sampleRate, osc->numChannels,
+              osc->bitsPerSample, osc->numSamples);
+
+  for (int i = 0; i < osc->numSamples; i++) {
+    double t = (double)i / osc->sampleRate;
+    osc->samples[i] =
+        (int16_t)(osc->amplituda *
+                  (2 * fabs(2 * (t * osc->frequency -
+                                 floor(t * osc->frequency + 0.5))) -
+                   1));
+  }
+
+  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Traingle);
+}
+
 // void Sawtooth(Oscillator *osc) {}
 // void Square(Oscillator *osc) {}
