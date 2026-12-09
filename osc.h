@@ -16,7 +16,6 @@ typedef struct {
   int16_t *samples;
   int16_t sizeofton;
   FILE *wav;
-
 } Oscillator;
 
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
@@ -26,6 +25,9 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
 void sampleMemoryAllocation(Oscillator *osc);
 void freeOsc(Oscillator *osc);
 
-void generateSinSamples(Oscillator *osc);
+void Sine(Oscillator *osc);
+void Traingle(Oscillator *osc);
+void Sawtooth(Oscillator *osc);
+void Square(Oscillator *osc);
 
 #endif

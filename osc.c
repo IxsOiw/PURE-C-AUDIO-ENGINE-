@@ -20,7 +20,7 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
   osc->bitsPerSample = bitsPerSample;
   osc->numSamples = numSamples;
   osc->sizeofton = tonSize;
-  osc->amplituda = 65535;
+  osc->amplituda = (1 << (bitsPerSample - 1)) - 1;
 
   sampleMemoryAllocation(osc);
   if (!osc->samples) {
@@ -55,15 +55,14 @@ void freeOsc(Oscillator *osc) {
   free(osc);
 }
 
-void generateSinSamples(Oscillator *osc) {
-  if (!osc || !osc->samples) {
-    return;
-  }
-
+void Sine(Oscillator *osc) {
   for (int i = 0; i < osc->numSamples; i++) {
     double t = (double)i / osc->sampleRate;
-    double wave = sin(2.0 * M_PI * osc->frequency * t);
-    osc->samples[i] = (int16_t)(wave * osc->sizeofton);
+    double wave = 2 * M_PI * osc->frequency;
+    osc->samples[i] = (int16_t)(osc->amplituda * sin(wave * t));
   }
   fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->wav);
 }
+// void Traingle(Oscillator *osc) {}
+// void Sawtooth(Oscillator *osc) {}
+// void Square(Oscillator *osc) {}
