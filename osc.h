@@ -2,26 +2,30 @@
 #ifndef OSC_H
 #define OSC_H
 
-
 #include <stdint.h>
+#include <stdio.h>
 
-typedef struct 
-{
-    uint16_t        amplituda;
-    uint32_t        duration;
-    double          frequency;
-    uint32_t        sampleRate;
-    uint16_t        numChannels;
-    uint16_t        bitsPerSample;
-    uint32_t        numSamples;
-    int16_t         *samples;
+typedef struct {
+  uint16_t amplituda;
+  int32_t duration;
+  double frequency;
+  int32_t sampleRate;
+  int16_t numChannels;
+  int16_t bitsPerSample;
+  int32_t numSamples;
+  int16_t *samples;
+  int16_t sizeofton;
+  FILE *wav;
 
-}Oscillator;
+} Oscillator;
 
-Oscillator* initOsc(uint32_t duration, double frequency, uint32_t sampleRate, 
-             uint16_t numChannels, uint16_t bitsPerSample, uint32_t numSamples);
+Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
+                    int16_t numChannels, int16_t bitsPerSample,
+                    int32_t numSamples, int16_t tonSize);
 
 void sampleMemoryAllocation(Oscillator *osc);
-void freeOsc(Oscillator *osc );
+void freeOsc(Oscillator *osc);
 
-#endif 
+void generateSinSamples(Oscillator *osc);
+
+#endif
