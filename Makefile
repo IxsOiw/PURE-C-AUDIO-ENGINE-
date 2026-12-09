@@ -1,3 +1,3 @@
 
 default:
-	gcc -Wall -Wextra main.c wav.c -o main && ./main
+	gcc -Wall -Wextra -fsanitize=address -g main.c wav.c osc.c -o main && ./main
