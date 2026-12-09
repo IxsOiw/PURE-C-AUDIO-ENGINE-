@@ -31,6 +31,7 @@ int main() {
     }
     generate(testOscilator);
     fclose(testOscilator->file);
+    testOscilator->file = NULL;
   }
 
   freeOsc(testOscilator);

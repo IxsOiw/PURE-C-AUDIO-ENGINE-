@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#define TABLE_SIZE 1024
 
 typedef double (*WaveFunc)(double phase);
 
@@ -19,6 +20,8 @@ typedef struct {
   int16_t sizeofton;
   FILE *file;
   WaveFunc wave;
+  int16_t lut[TABLE_SIZE];
+
 } Oscillator;
 
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
@@ -32,7 +35,5 @@ void generate(Oscillator *osc);
 double sineWave(double p);
 double triangleWave(double p);
 double sawtoothWave(double p);
-
-void Square(Oscillator *osc);
 
 #endif
