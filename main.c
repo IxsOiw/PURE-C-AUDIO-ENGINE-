@@ -3,15 +3,8 @@
 #include <stdlib.h>
 
 #include "osc.h"
-#include "wav.h"
 
 int main() {
-
-  wavHeader header;
-  FILE *wav = fopen("sound.wav", "wb");
-  if (!wav) {
-    return 1;
-  }
 
   int32_t duration = 2;
   double frequency = 440;
@@ -25,11 +18,22 @@ int main() {
       initOsc(duration, frequency, sampleRate, numChannels, bitsPerSample,
               numSamples, tonSize);
 
-  writeHeader(&header, wav, sampleRate, numChannels, bitsPerSample, numSamples);
-  generateSinSamples(testOscilator);
+  WaveFunc waves[] = {sineWave, triangleWave, sawtoothWave};
+  const char *names[] = {"sine.wav", "triangle.wav", "sawtooth.wav"};
+  int count = sizeof(waves) / sizeof(waves[0]);
+
+  for (int i = 0; i < count; i++) {
+    testOscilator->wave = waves[i];
+    testOscilator->file = fopen(names[i], "wb");
+    if (testOscilator->file == NULL) {
+      printf("FILE OPEN: ERROR%s\n", names[i]);
+      continue;
+    }
+    generate(testOscilator);
+    fclose(testOscilator->file);
+  }
 
   freeOsc(testOscilator);
-  fclose(wav);
 
   return 0;
 }
