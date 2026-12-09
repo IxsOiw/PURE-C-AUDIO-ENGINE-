@@ -24,10 +24,6 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
   osc->sizeofton = tonSize;
   osc->amplituda = (1 << (bitsPerSample - 1)) - 1;
 
-  osc->Sine = fopen("Sine.wav", "wb");
-  osc->Traingle = fopen("Traingle.wav", "wb");
-  osc->Sawtooth = fopen("Sawtooth.wav", "wb");
-
   return osc;
 }
 
@@ -42,61 +38,31 @@ void freeOsc(Oscillator *osc) {
   if (!osc) {
     return;
   }
-  if (osc->Sine) {
-    fclose(osc->Sine);
-  }
-  if (osc->Traingle) {
-    fclose(osc->Traingle);
-  }
-  if (osc->Sawtooth) {
-    fclose(osc->Sawtooth);
+  if (osc->file) {
+    fclose(osc->file);
   }
   free(osc->samples);
   free(osc);
 }
 
-void Sine(Oscillator *osc) {
+void generate(Oscillator *osc) {
   wavHeader header;
   sampleMemoryAllocation(osc);
-  writeHeader(&header, osc->Sine, osc->sampleRate, osc->numChannels,
+  writeHeader(&header, osc->file, osc->sampleRate, osc->numChannels,
               osc->bitsPerSample, osc->numSamples);
 
   for (int i = 0; i < osc->numSamples; i++) {
     double t = (double)i / osc->sampleRate;
-    double wave = 2 * M_PI * osc->frequency;
-    osc->samples[i] = (int16_t)(osc->amplituda * sin(wave * t));
+    double p = t * osc->frequency;
+    osc->samples[i] = (int16_t)(osc->amplituda * osc->wave(p));
   }
-  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Sine);
+  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->file);
   free(osc->samples);
 }
 
-void Traingle(Oscillator *osc) {
-  wavHeader header;
-  sampleMemoryAllocation(osc);
-  writeHeader(&header, osc->Traingle, osc->sampleRate, osc->numChannels,
-              osc->bitsPerSample, osc->numSamples);
-
-  for (int i = 0; i < osc->numSamples; i++) {
-    double t = (double)i / osc->sampleRate;
-    double p = t * osc->frequency + 0.25;
-    osc->samples[i] =
-        (int16_t)(osc->amplituda * (2 * fabs(2 * (p - floor(p + 0.5))) - 1));
-  }
-
-  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Traingle);
+double sineWave(double p) { return sin(2 * M_PI * p); }
+double sawtoothWave(double p) { return 2 * (p - floor(p + 0.5)); }
+double triangleWave(double p) {
+  p += 0.25;
+  return 2 * fabs(2 * (p - floor(p + 0.5))) - 1;
 }
-
-void Sawtooth(Oscillator *osc) {
-  wavHeader header;
-  sampleMemoryAllocation(osc);
-  writeHeader(&header, osc->Sawtooth, osc->sampleRate, osc->numChannels,
-              osc->bitsPerSample, osc->numSamples);
-  for (int i = 0; i < osc->numSamples; i++) {
-    double t = (double)i / osc->sampleRate;
-    osc->samples[i] =
-        (int16_t)(osc->amplituda *
-                  (2 * (t * osc->frequency - floor(t * osc->frequency + 0.5))));
-  }
-  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Sawtooth);
-}
-// void Square(Oscillator *osc) {}

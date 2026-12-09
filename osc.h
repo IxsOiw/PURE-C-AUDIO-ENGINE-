@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+typedef double (*WaveFunc)(double phase);
+
 typedef struct {
   uint16_t amplituda;
   int32_t duration;
@@ -15,9 +17,8 @@ typedef struct {
   int32_t numSamples;
   int16_t *samples;
   int16_t sizeofton;
-  FILE *Sine;
-  FILE *Traingle;
-  FILE *Sawtooth;
+  FILE *file;
+  WaveFunc wave;
 } Oscillator;
 
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
@@ -27,9 +28,11 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
 void sampleMemoryAllocation(Oscillator *osc);
 void freeOsc(Oscillator *osc);
 
-void Sine(Oscillator *osc);
-void Traingle(Oscillator *osc);
-void Sawtooth(Oscillator *osc);
+void generate(Oscillator *osc);
+double sineWave(double p);
+double triangleWave(double p);
+double sawtoothWave(double p);
+
 void Square(Oscillator *osc);
 
 #endif
