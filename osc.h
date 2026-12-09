@@ -17,6 +17,7 @@ typedef struct {
   int16_t sizeofton;
   FILE *Sine;
   FILE *Traingle;
+  FILE *Sawtooth;
 } Oscillator;
 
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,

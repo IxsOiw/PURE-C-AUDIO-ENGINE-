@@ -26,6 +26,7 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
 
   osc->Sine = fopen("Sine.wav", "wb");
   osc->Traingle = fopen("Traingle.wav", "wb");
+  osc->Sawtooth = fopen("Sawtooth.wav", "wb");
 
   return osc;
 }
@@ -46,6 +47,9 @@ void freeOsc(Oscillator *osc) {
   }
   if (osc->Traingle) {
     fclose(osc->Traingle);
+  }
+  if (osc->Sawtooth) {
+    fclose(osc->Sawtooth);
   }
   free(osc->samples);
   free(osc);
@@ -74,15 +78,25 @@ void Traingle(Oscillator *osc) {
 
   for (int i = 0; i < osc->numSamples; i++) {
     double t = (double)i / osc->sampleRate;
+    double p = t * osc->frequency + 0.25;
     osc->samples[i] =
-        (int16_t)(osc->amplituda *
-                  (2 * fabs(2 * (t * osc->frequency -
-                                 floor(t * osc->frequency + 0.5))) -
-                   1));
+        (int16_t)(osc->amplituda * (2 * fabs(2 * (p - floor(p + 0.5))) - 1));
   }
 
   fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Traingle);
 }
 
-// void Sawtooth(Oscillator *osc) {}
+void Sawtooth(Oscillator *osc) {
+  wavHeader header;
+  sampleMemoryAllocation(osc);
+  writeHeader(&header, osc->Sawtooth, osc->sampleRate, osc->numChannels,
+              osc->bitsPerSample, osc->numSamples);
+  for (int i = 0; i < osc->numSamples; i++) {
+    double t = (double)i / osc->sampleRate;
+    osc->samples[i] =
+        (int16_t)(osc->amplituda *
+                  (2 * (t * osc->frequency - floor(t * osc->frequency + 0.5))));
+  }
+  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->Sawtooth);
+}
 // void Square(Oscillator *osc) {}
