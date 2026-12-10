@@ -1,10 +1,9 @@
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 #include "osc.h"
 
-int main() {
+int main(void) {
 
   int32_t duration = 10;
   double frequency = 440;
@@ -17,23 +16,26 @@ int main() {
   Oscillator *testOscilator =
       initOsc(duration, frequency, sampleRate, numChannels, bitsPerSample,
               numSamples, tonSize);
+  if (!testOscilator) {
+    printf("INIT OSC: ERROR\n");
+    return 1;
+  }
 
   WaveFunc waves[] = {sineWave, triangleWave, sawtoothWave};
   const char *names[] = {"sine.wav", "triangle.wav", "sawtooth.wav"};
   int count = sizeof(waves) / sizeof(waves[0]);
 
   for (int i = 0; i < count; i++) {
-    testOscilator->wave = waves[i];
-    testOscilator->file = fopen(names[i], "wb");
-    if (testOscilator->file == NULL) {
-      printf("FILE OPEN: ERROR%s\n", names[i]);
+    testOscilator->wavetype->wave = waves[i];
+    testOscilator->file->file = fopen(names[i], "wb");
+    if (testOscilator->file->file == NULL) {
+      printf("FILE OPEN: ERROR %s\n", names[i]);
       continue;
     }
     generate(testOscilator);
-    fclose(testOscilator->file);
-    testOscilator->file = NULL;
+    fclose(testOscilator->file->file);
+    testOscilator->file->file = NULL;
   }
-
   freeOsc(testOscilator);
 
   return 0;
