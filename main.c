@@ -6,7 +6,7 @@
 
 int main() {
 
-  int32_t duration = 2;
+  int32_t duration = 10;
   double frequency = 440;
   int32_t sampleRate = 44100;
   int16_t numChannels = 1;

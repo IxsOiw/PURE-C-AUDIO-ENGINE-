@@ -20,8 +20,9 @@ typedef struct {
   uint16_t blockAlign; // numChannels * (bitsPerSample / 8) -> bytes for 1 frame
   uint16_t bitsPerSample; // 16 bits
 
-  char subchunk2ID[4];    // "data"
-  uint32_t subchunk2Size; // numSamples * numChannels * (bitsPerSample / 8)
+  char subchunk2ID[4];     // "data"
+  uint32_t subchunk2Size;  // numSamples * numChannels * (bitsPerSample / 8)
+  uint32_t totalDataBytes; // total bytes of data written to file
 } wavHeader;
 #pragma pack(pop)
 

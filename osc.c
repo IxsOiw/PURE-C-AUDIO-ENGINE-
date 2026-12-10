@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,19 +7,6 @@
 #include "osc.h"
 
 #include "wav.h"
-
-static double sineLut[TABLE_SIZE];
-static int lutInitialized = 0;
-
-static void initLutIfNeeded(void) {
-  if (lutInitialized) {
-    return;
-  }
-  for (int i = 0; i < TABLE_SIZE; i++) {
-    sineLut[i] = sin((2.0 * M_PI * i) / TABLE_SIZE);
-  }
-  lutInitialized = 1;
-}
 
 Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
                     int16_t numChannels, int16_t bitsPerSample,
@@ -39,11 +27,12 @@ Oscillator *initOsc(int32_t duration, double frequency, int32_t sampleRate,
   osc->samples = NULL;
   osc->file = NULL;
   osc->wave = NULL;
-
-  if (!lutInitialized) {
-    initLutIfNeeded();
+  for (int i = 0; i < 1024; i++) {
+    osc->block[i] = sin((2.0 * M_PI * i) / 1024.0);
   }
-  lutInitialized = 1;
+
+  osc->blockSize = sizeof(osc->block) / sizeof(osc->block[0]);
+
   return osc;
 }
 
@@ -51,7 +40,7 @@ void sampleMemoryAllocation(Oscillator *osc) {
   if (!osc) {
     return;
   }
-  osc->samples = malloc(sizeof(int16_t) * osc->numSamples);
+  osc->samples = malloc(sizeof(int16_t) * osc->blockSize);
 }
 
 void freeOsc(Oscillator *osc) {
@@ -80,36 +69,50 @@ void generate(Oscillator *osc) {
               osc->bitsPerSample, osc->numSamples);
 
   double phase = 0.0;
-  double phaseIncrement = (osc->frequency * TABLE_SIZE) / osc->sampleRate;
+  double phaseIncrement = (osc->frequency * 1024) / osc->sampleRate;
 
-  for (int i = 0; i < osc->numSamples; i++) {
-    osc->samples[i] = (int16_t)round(osc->amplituda * osc->wave(phase));
-
-    phase += phaseIncrement;
-    if (phase >= TABLE_SIZE) {
-      phase -= TABLE_SIZE;
+  for (int i = 0; i < osc->numSamples; i += osc->blockSize) {
+    size_t currentBloc = osc->blockSize;
+    if (i + osc->blockSize > osc->numSamples) {
+      currentBloc = osc->numSamples - i;
     }
+    for (size_t j = 0; j < currentBloc; j++) {
+      osc->samples[j] = (int16_t)round(osc->amplituda * osc->wave(osc, phase));
+
+      phase += phaseIncrement;
+      if (phase >= 1024) {
+        phase -= 1024;
+      }
+    }
+    size_t written =
+        fwrite(osc->samples, sizeof(int16_t), currentBloc, osc->file);
+    header.totalDataBytes += written * sizeof(int16_t);
   }
 
-  fwrite(osc->samples, sizeof(int16_t), osc->numSamples, osc->file);
+  header.chunkSize = 36 + header.totalDataBytes;
+  fseek(osc->file, 4, SEEK_SET);
+  fwrite(&header.chunkSize, sizeof(uint32_t), 1, osc->file);
+  fseek(osc->file, 40, SEEK_SET);
+  fwrite(&header.totalDataBytes, sizeof(uint32_t), 1, osc->file);
   free(osc->samples);
   osc->samples = NULL;
 }
 
-double sineWave(double p) {
+double sineWave(const Oscillator *osc, double p) {
   int index0 = (int)p;
-  int index1 = (index0 + 1) % TABLE_SIZE;
+  int index1 = (index0 + 1) % 1024;
   double frac = p - index0;
 
-  return sineLut[index0] + frac * (sineLut[index1] - sineLut[index0]);
+  return osc->block[index0] + frac * (osc->block[index1] - osc->block[index0]);
 }
 
-double sawtoothWave(double p) {
-  double norm = p / (double)TABLE_SIZE; // 0.0 až < 1.0
-  return 2.0 * norm - 1.0;
+double sawtoothWave(const Oscillator *osc, double p) {
+  (void)osc;
+  double normPhase = p / 1024.0;
+  return 2.0 * (normPhase - floor(normPhase + 0.5));
 }
 
-double triangleWave(double p) {
-  double norm = p / (double)TABLE_SIZE;
-  return 2.0 * fabs(2.0 * norm - 1.0) - 1.0;
+double triangleWave(const Oscillator *osc, double p) {
+  double saw = sawtoothWave(osc, p);
+  return 2.0 * fabs(saw) - 1.0;
 }

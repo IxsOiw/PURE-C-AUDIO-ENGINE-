@@ -2,13 +2,14 @@
 #ifndef OSC_H
 #define OSC_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
-#define TABLE_SIZE 1024
 
-typedef double (*WaveFunc)(double phase);
+typedef struct Oscillator Oscillator;
+typedef double (*WaveFunc)(const Oscillator *, double);
 
-typedef struct {
+typedef struct Oscillator {
   uint16_t amplituda;
   int32_t duration;
   double frequency;
@@ -20,7 +21,8 @@ typedef struct {
   int16_t sizeofton;
   FILE *file;
   WaveFunc wave;
-  int16_t lut[TABLE_SIZE];
+  double block[1024];
+  size_t blockSize;
 
 } Oscillator;
 
@@ -32,8 +34,8 @@ void sampleMemoryAllocation(Oscillator *osc);
 void freeOsc(Oscillator *osc);
 
 void generate(Oscillator *osc);
-double sineWave(double p);
-double triangleWave(double p);
-double sawtoothWave(double p);
+double sineWave(const Oscillator *osc, double p);
+double triangleWave(const Oscillator *osc, double p);
+double sawtoothWave(const Oscillator *osc, double p);
 
 #endif
