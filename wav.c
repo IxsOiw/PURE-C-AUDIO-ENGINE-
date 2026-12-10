@@ -4,8 +4,7 @@
 #include "wav.h"
 
 void writeHeader(wavHeader *header, FILE *file, uint32_t sampleRate,
-                 uint16_t numChannels, uint16_t bitsPerSample,
-                 uint32_t numSamples) {
+                 uint16_t numChannels, uint16_t bitsPerSample) {
   memcpy(header->chunkID, "RIFF", 4);
   memcpy(header->format, "WAVE", 4);
   memcpy(header->subchunk1ID, "fmt ", 4);
@@ -20,7 +19,7 @@ void writeHeader(wavHeader *header, FILE *file, uint32_t sampleRate,
   header->byteRate = sampleRate * header->blockAlign;
   header->subchunk2Size = 0;  // numSamples * header->blockAlign;
   header->chunkSize = 0;      // 36 + header->subchunk2Size;
-  header->totalDataBytes = 0; // totalBytes + bloc_size;
+  header->totalDataBytes = 0; // total bytes of data written to file
 
   fwrite(header, sizeof(wavHeader), 1, file);
 }
